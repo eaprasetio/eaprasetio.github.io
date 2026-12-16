@@ -528,6 +528,12 @@
     border-bottom-color: var(--accent);
     font-weight: 600;
   }
+
+.more-extra { display:none; }
+.expanded .more-extra { display:block; }
+.expanded .pub-item.more-extra:not(.hidden) { display:block; }
+.more-btn { display:block; margin:14px auto 0; background:transparent; border:1px solid var(--ink-faint); color:var(--accent, #1e3a5f); font-size:12px; font-weight:500; padding:7px 18px; border-radius:20px; cursor:pointer; font-family:inherit; transition:background 0.15s; }
+.more-btn:hover { background:var(--accent-light, #eef2f8); }
 </style>
 
 
@@ -543,24 +549,44 @@ function closeModal(id) {
   document.body.style.overflow = '';
 }
 function pubFilter(btn) {
-  var filter = btn.dataset.filter;
-  document.querySelectorAll('.pub-filter').forEach(function(b) {
-    b.classList.remove('active');
-  });
+  document.querySelectorAll('.pub-filter').forEach(function(b){ b.classList.remove('active'); });
   btn.classList.add('active');
-  document.querySelectorAll('.pub-item').forEach(function(item) {
-    if (filter === 'all') {
-      item.classList.remove('hidden');
-    } else {
-      var tags = (item.dataset.tags || '').split(' ');
-      if (tags.indexOf(filter) >= 0) {
-        item.classList.remove('hidden');
-      } else {
-        item.classList.add('hidden');
-      }
-    }
-  });
+  pubRefresh();
 }
+
+
+function toggleNetBig(){
+  var w=document.getElementById('netWrap'),b=document.getElementById('netBig'),on=!w.dataset.big;
+  if(on){w.dataset.big='1';w.style.cssText='position:fixed;top:2vh;left:2vw;width:96vw;height:96vh;overflow:auto;z-index:2000;background:var(--paper);border:1px solid var(--ink-faint);border-radius:10px;box-shadow:0 0 0 100vmax rgba(0,0,0,0.55);';b.textContent='✕ Close';}
+  else{delete w.dataset.big;w.style.cssText='border:1px solid var(--ink-faint);border-radius:10px;overflow:hidden;background:var(--paper);';b.textContent='⤢ Enlarge network';}
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){var w=document.getElementById('netWrap');if(w&&w.dataset.big)toggleNetBig();}});
+function toggleMore(id,btn,label){
+  var box=document.getElementById(id);
+  var open=box.classList.toggle('expanded');
+  btn.textContent=open?('Hide '+label):((label==='research design'?'Read the ':'Show earlier ')+label);
+}
+var pubExpanded=false;
+function pubRefresh(){
+  var list=document.getElementById('pub-list'); if(!list) return;
+  var nVis=parseInt(list.dataset.visible||'5',10);
+  var active=document.querySelector('.pub-filter.active');
+  var filter=active?active.dataset.filter:'all';
+  var items=[].slice.call(document.querySelectorAll('.pub-item'));
+  var shown=0,total=0;
+  items.forEach(function(it){
+    var match=(filter==='all')||((it.dataset.tags||'').split(' ').indexOf(filter)>=0);
+    if(!match){it.classList.add('hidden');it.classList.remove('more-extra');return;}
+    it.classList.remove('hidden'); total++;
+    if(!pubExpanded && total>nVis){it.style.display='none';} else {it.style.display='';shown++;}
+  });
+  var cnt=document.getElementById('pub-count');
+  if(cnt) cnt.textContent=(filter==='all'?'Showing ':'Filtered: ')+shown+' of '+total+' publications';
+  var btn=document.getElementById('pub-more');
+  if(btn){ btn.style.display=(total>nVis)?'block':'none'; btn.textContent=pubExpanded?'Show fewer publications':'Show all '+total+' publications'; }
+}
+function togglePubs(btn){ pubExpanded=!pubExpanded; pubRefresh(); if(!pubExpanded){document.getElementById('pub-list').scrollIntoView({behavior:'smooth',block:'start'});} }
+document.addEventListener('DOMContentLoaded',pubRefresh);
 </script>
 
 </head>
@@ -737,7 +763,7 @@ function pubFilter(btn) {
       <div class="section">
         <div class="section-title" id="recent-activities">Recent Activities</div>
 
-        <div style="display:flex; flex-direction:column; gap:16px;">
+        <div id="ra-box" style="display:flex; flex-direction:column; gap:16px;">
 
           <!-- AACSB Elevate Asia Pacific 2026 -->
           <div style="padding:14px 0; border-bottom:1px solid var(--ink-faint);">
@@ -767,7 +793,7 @@ function pubFilter(btn) {
           </div>
 
           <!-- RGBI 2026 -->
-          <div style="padding:14px 0; border-bottom:1px solid var(--ink-faint);">
+          <div class="more-extra" style="padding:14px 0; border-bottom:1px solid var(--ink-faint);">
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
               <span style="font-size:10px; background:#fef3c7; color:#92400e; font-weight:600; padding:2px 8px; border-radius:8px; border:1px solid #fcd34d;">🏆 April 2026</span>
               <span style="font-size:10px; background:#fef3c7; color:#92400e; padding:2px 8px; border-radius:8px;">Research Grant Bank Indonesia</span>
@@ -780,7 +806,7 @@ function pubFilter(btn) {
           </div>
 
           <!-- ICAM 2026 -->
-          <div style="padding:14px 0; border-bottom:1px solid var(--ink-faint);">
+          <div class="more-extra" style="padding:14px 0; border-bottom:1px solid var(--ink-faint);">
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
               <span style="font-size:10px; background:#fef3c7; color:#92400e; font-weight:500; padding:2px 8px; border-radius:8px; border:1px solid #fcd34d;">🆕 April 2026</span>
               <span style="font-size:10px; background:#d1fae5; color:#065f46; padding:2px 8px; border-radius:8px;">AACSB ICAM</span>
@@ -793,7 +819,7 @@ function pubFilter(btn) {
           </div>
 
           <!-- APAIE 2026 -->
-          <div style="padding:14px 0; border-bottom:1px solid var(--ink-faint);">
+          <div class="more-extra" style="padding:14px 0; border-bottom:1px solid var(--ink-faint);">
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
               <span style="font-size:10px; background:#fef3c7; color:#92400e; font-weight:500; padding:2px 8px; border-radius:8px; border:1px solid #fcd34d;">Feb 2026</span>
               <span style="font-size:10px; background:#fde8e8; color:#9d0208; padding:2px 8px; border-radius:8px;">APAIE 2026</span>
@@ -819,6 +845,7 @@ function pubFilter(btn) {
           </div>
 
         </div>
+        <button class="more-btn" onclick="toggleMore('ra-box',this,'activities')">Show earlier activities</button>
       </div>
 
 
@@ -938,7 +965,7 @@ function pubFilter(btn) {
           <button class="pub-filter" data-filter="book" onclick="pubFilter(this)">Book Chapter</button>
         </div>
         <div id="pub-count" style="font-size:12px; color:var(--ink-light); margin-bottom:12px; font-style:italic;">Showing all 23 publications</div>
-        <div class="pub-list" id="pub-list">
+        <div class="pub-list" id="pub-list" data-visible="5">
           <div class="pub pub-item" data-tags="q1 innovation 2025+" onclick="openModal('modal-islandminigrid')" style="cursor:pointer;"><div class="pub-title">Aligning island mini-grids with community needs through user co-creation</div><div class="pub-meta"><em>Energy for Sustainable Development</em>, 96, 102185 &nbsp;·&nbsp; Amalia Suryani, Karima Fadla, Safitri Yanti Baharuddin, Mathilde Sari Gokmauli, Eko Agus Prasetio, Jelena Popović</div><div class="pub-badges"><span class="badge badge-q1">Scopus Q1</span><span class="badge badge-year">2027</span></div></div>
           <div class="pub pub-item" data-tags="q1 innovation 2025+" onclick="openModal('modal-smeknowledge')" style="cursor:pointer;"><div class="pub-title">Knowledge outweighs persuasion: The diffusion of environmental sustainability practices in Indonesian SMEs</div><div class="pub-meta"><em>Sustainable Futures</em> &nbsp;·&nbsp; Daniella Cynthia Sampepajung, Aurik Gustomo, Eko Agus Prasetio</div><div class="pub-badges"><span class="badge badge-q1">Scopus Q1</span><span class="badge badge-year">2026</span></div></div>
           <div class="pub pub-item" data-tags="policy innovation 2025+" onclick="openModal('modal-policybrief')" style="cursor:pointer;"><div class="pub-title">Hilirisasi: Strategi Menciptakan Industri dan Kemandirian Teknologi untuk Kemakmuran Bangsa</div><div class="pub-meta"><em>AFEBI Policy Brief Seri-1: Transformasi Kebijakan Strategis Nasional untuk Ketahanan, Kemakmuran, dan Daya Saing Perekonomian Indonesia</em>, pp. 10–25 &nbsp;·&nbsp; Dedy Sushandoyo, Eko Agus Prasetio, Sahat, Uruqul Nadhif Dzakiy, Lidia Mayangsari, Melisa Phebeyola Estheria Tarigan</div><div class="pub-badges"><span class="badge badge-year">2026</span><span class="badge" style="background:#fff1e6; color:#c2410c;">Policy Brief</span></div></div>
@@ -969,6 +996,7 @@ function pubFilter(btn) {
           <div class="pub pub-item" data-tags="book ev"><div class="pub-title">Green Vehicle Policy and Demand in Indonesia</div><div class="pub-meta">Dirgahayani, Belgiawan, Prasetio &amp; Nasution · Book chapter in <em>Sustainability and the Automobile Industry in Asia</em>, Routledge</div><div class="pub-badges"><span class="badge badge-scopus">Book Chapter</span><span class="badge badge-year">2020</span></div></div>
           <div class="pub pub-item" data-tags="book innovation"><div class="pub-title">Disruptive Technology</div><div class="pub-meta">Book chapter (with Uwe Cantner) in <em>Concise Guide to Entrepreneurship, Technology and Innovation</em>, Edward Elgar, eds. Audretsch, Hayter &amp; Link</div><div class="pub-badges"><span class="badge badge-scopus">Book Chapter</span><span class="badge badge-year">2015</span></div></div>
         </div>
+        <button class="more-btn" id="pub-more" onclick="togglePubs(this)">Show all publications</button>
         <div id="pub-empty" style="display:none; text-align:center; padding:24px; color:var(--ink-light); font-size:13px; font-style:italic;">No publications match this filter.</div>
       </div>
 
@@ -1020,7 +1048,7 @@ function pubFilter(btn) {
       <div class="section">
         <div class="section-title" id="research-agenda">Research Agenda &amp; Collaboration</div>
 
-        <div style="border:1px solid var(--ink-faint); border-radius:12px; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,0.05);">
+        <div id="ag-box" style="border:1px solid var(--ink-faint); border-radius:12px; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,0.05);">
 
           <!-- Top accent bar -->
           <div style="height:5px; background:linear-gradient(90deg,#065f46,#0d9488,#34d399);"></div>
@@ -1043,6 +1071,8 @@ function pubFilter(btn) {
             <p style="font-size:13px; color:var(--ink-mid); line-height:1.75; margin-bottom:16px;">Indonesia faces two pressing transitions simultaneously: scaling electric vehicle (EV) adoption to decarbonise transport, and expanding microgrid deployment to reach the ~25 million citizens without reliable electricity. These two challenges are <strong style="color:var(--ink);">not independent — they are structurally coupled</strong>. EV adoption creates anchor demand that can make microgrids financially viable; microgrid deployment reduces range anxiety that constrains EV adoption. Yet policy and research have treated them as entirely separate problems. This research aims to change that.</p>
           </div>
 
+<div style="padding:4px 24px 18px;"><button class="more-btn" style="margin:0;" onclick="toggleMore('ag-box',this,'research design')">Read the research design</button></div>
+<div class="more-extra">
           <!-- Three loops -->
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0; border-top:1px solid var(--ink-faint); border-bottom:1px solid var(--ink-faint);">
             <div style="padding:16px 20px; border-right:1px solid var(--ink-faint);">
@@ -1071,7 +1101,8 @@ function pubFilter(btn) {
             </div>
           </div>
 
-          <!-- Collaboration invitation -->
+          </div>
+<!-- Collaboration invitation -->
           <div style="background:#f0fdf4; border-top:1px solid #bbf7d0; padding:18px 24px;">
             <div style="font-size:12px; font-weight:600; color:#065f46; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px;">Open Invitation to Collaborate</div>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-bottom:14px;">
@@ -1102,7 +1133,7 @@ function pubFilter(btn) {
       <div class="section">
         <div class="section-title">Research Collaboration Network</div>
         <p style="font-size:13px;color:var(--ink-light);margin-bottom:14px;font-style:italic;">Co-authorship network · 47 collaborators · 6 topic clusters · 3 international institutions. Hover a node · drag to rearrange · filter by topic.</p>
-        <div style="border:1px solid var(--ink-faint);border-radius:10px;overflow:hidden;background:var(--paper);">
+        <div id="netWrap" style="border:1px solid var(--ink-faint);border-radius:10px;overflow:hidden;background:var(--paper);">
           <div style="height:4px;background:linear-gradient(90deg,#185FA5,#1D9E75,#BA7517,#993C1D,#7F77DD);"></div>
           <div style="padding:14px 16px 10px;">
             <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;font-size:11px;color:var(--ink-mid);">
@@ -1112,7 +1143,8 @@ function pubFilter(btn) {
               <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:50%;background:#993C1D;display:inline-block;"></span>PhD students</span>
               <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:50%;background:#7F77DD;display:inline-block;"></span>International</span>
             </div>
-            <canvas id="netCvW" style="width:100%;min-height:520px;border-radius:8px;border:0.5px solid var(--ink-faint);cursor:grab;display:block;" height="520"></canvas>
+            <div style="text-align:right;margin-bottom:6px;"><button id="netBig" class="more-btn" style="margin:0 0 0 auto;display:inline-block;" onclick="toggleNetBig()">⤢ Enlarge network</button></div>
+            <canvas id="netCvW" style="width:100%;height:680px;border-radius:8px;border:0.5px solid var(--ink-faint);cursor:grab;display:block;" height="680"></canvas>
             <div id="netIbW" style="background:var(--paper-warm);border-radius:6px;padding:8px 12px;margin-top:8px;min-height:42px;font-size:11px;color:var(--ink-light);">Hover over a node to see details</div>
             <div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap;" id="netFiltersW"></div>
           </div>
@@ -2298,15 +2330,55 @@ document.addEventListener('DOMContentLoaded', function() {
   var TLABELS={all:'All','EV/AV':'EV/AV',Digital:'Digital',Innovation:'Innovation',Energy:'Energy',Entrepreneurship:'Entrepreneurship',Intl:'International'};
   var fc='all';
   if(fDiv){TOPICS.forEach(function(t){var b=document.createElement('button');b.textContent=TLABELS[t];var on=t==='all';b.style.cssText='font-size:10px;padding:2px 10px;border-radius:16px;cursor:pointer;border:0.5px solid '+(on?'var(--accent)':'var(--ink-faint)')+';background:'+(on?'var(--accent-light)':'none')+';color:'+(on?'var(--accent)':'var(--ink-mid)')+';';b.dataset.topic=t;b.addEventListener('click',function(){fc=t;fDiv.querySelectorAll('button').forEach(function(x){var a=x.dataset.topic===fc;x.style.background=a?'var(--accent-light)':'none';x.style.color=a?'var(--accent)':'var(--ink-mid)';x.style.borderColor=a?'var(--accent)':'var(--ink-faint)';});});fDiv.appendChild(b);});}
-  var pos=[],hov=null,drg=null;
-  function nodeR(n){return n.id===0?24:8+Math.min(n.papers*2,13);}
-  function initPos(W,H){pos=NODES.map(function(n){if(n.id===0)return{x:W/2,y:H/2,vx:0,vy:0};var cp=CPOS[n.type]||CPOS.ext;return{x:cp[0]*W+(Math.random()-0.5)*W*0.28,y:cp[1]*H+(Math.random()-0.5)*H*0.28,vx:0,vy:0};});}
+  var pos=[],hov=null,drg=null,CH=680;
+  var SECT={sbm:[-0.35,0.15],phd:[0.15,0.35],ext:[0.35,0.5],intl:[-0.5,-0.35]};
+  function nodeR(n){return n.id===0?22:6+Math.min(n.papers*1.6,9);}
+  function topKey(n){var t=n.topics.filter(function(x){return x!=='Intl';})[0]||'Intl';return t;}
+  var ANG={'EV/AV':-0.62,Energy:-0.30,Digital:0.55,Innovation:0.1,Entrepreneurship:0.88};
+  function initPos(W,H){
+    var groups={};NODES.forEach(function(n){if(n.id===0)return;var k=topKey(n);(groups[k]=groups[k]||[]).push(n);});
+    pos=NODES.map(function(){return{x:W/2,y:H/2,vx:0,vy:0};});
+    var keys=Object.keys(groups),K=keys.length;
+    keys.forEach(function(k,gi){
+      var base=(gi/K)*Math.PI*2-Math.PI/2,span=(Math.PI*2/K)*0.8,list=groups[k],m=list.length;
+      list.forEach(function(n,i){
+        var ring=i%2,ang=base+(m>1?(i/(m-1)-0.5)*span:0);
+        var rx=W*(0.30+0.12*ring),ry=H*(0.30+0.11*ring);
+        pos[n.id]={x:W/2+Math.cos(ang)*rx,y:H/2+Math.sin(ang)*ry,vx:0,vy:0};
+      });
+    });
+    pos[0]={x:W/2,y:H/2,vx:0,vy:0};
+    for(var s=0;s<260;s++)simulate(W,H,true);
+  }
   function visSet(){var s=new Set();NODES.forEach(function(n){if(fc==='all'||n.id===0||n.topics.indexOf(fc)>=0)s.add(n.id);});return s;}
-  function simulate(W,H){var vis=visSet();NODES.forEach(function(ni){if(!vis.has(ni.id)||ni.id===drg)return;var i=ni.id,fx=0,fy=0;NODES.forEach(function(nj){var j=nj.id;if(i===j||!vis.has(j))return;var dx=pos[i].x-pos[j].x,dy=pos[i].y-pos[j].y,d2=dx*dx+dy*dy+1;fx+=2600*dx/d2;fy+=2600*dy/d2;});EDGES.forEach(function(e){var a=e[0],b=e[1];if((a===i||b===i)&&vis.has(a)&&vis.has(b)){var j=a===i?b:a,dx=pos[j].x-pos[i].x,dy=pos[j].y-pos[i].y,d=Math.sqrt(dx*dx+dy*dy)||1,tgt=i===0||j===0?130:58;fx+=0.03*(d-tgt)*dx/d;fy+=0.03*(d-tgt)*dy/d;}});var cp=CPOS[ni.type]||CPOS.ext;fx+=(cp[0]*W-pos[i].x)*0.004;fy+=(cp[1]*H-pos[i].y)*0.004;pos[i].vx=(pos[i].vx+fx)*0.70;pos[i].vy=(pos[i].vy+fy)*0.70;pos[i].x=Math.max(28,Math.min(W-28,pos[i].x+pos[i].vx));pos[i].y=Math.max(28,Math.min(H-28,pos[i].y+pos[i].vy));});}
-  function draw(W,H){var ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);var vis=visSet(),tc='#2c2c2a';EDGES.forEach(function(e){var a=e[0],b=e[1];if(!vis.has(a)||!vis.has(b))return;var isH=hov!==null&&(a===hov||b===hov),sameT=NODES[a].type===NODES[b].type&&a!==0&&b!==0,col=a===0?ECOL[NODES[b].type]:ECOL[NODES[a].type];ctx.beginPath();ctx.moveTo(pos[a].x,pos[a].y);ctx.lineTo(pos[b].x,pos[b].y);ctx.strokeStyle=isH?'rgba(0,0,0,0.4)':(col||'rgba(120,120,120,0.2)');ctx.lineWidth=isH?2:sameT?1.2:0.65;ctx.stroke();});NODES.forEach(function(n){if(!vis.has(n.id))return;var i=n.id,r=nodeR(n),isH=i===hov,conn=hov!==null&&(i===hov||EDGES.some(function(e){return(e[0]===hov&&e[1]===i)||(e[1]===hov&&e[0]===i);}));ctx.globalAlpha=(hov===null||conn)?1:0.12;if(i===0){ctx.beginPath();ctx.arc(pos[i].x,pos[i].y,r+7,0,Math.PI*2);ctx.fillStyle='rgba(24,95,165,0.15)';ctx.fill();}ctx.beginPath();ctx.arc(pos[i].x,pos[i].y,r+(isH?3:0),0,Math.PI*2);ctx.fillStyle=COL[n.type]||'#888';ctx.fill();if(isH||i===0){ctx.strokeStyle='rgba(0,0,0,0.22)';ctx.lineWidth=i===0?2.5:1.3;ctx.stroke();}ctx.fillStyle=tc;ctx.font=(i===0?'500 9':'8')+'px sans-serif';ctx.textAlign='center';ctx.fillText(n.la,pos[i].x,pos[i].y+r+(isH?3:0)+13);if(n.lb)ctx.fillText(n.lb,pos[i].x,pos[i].y+r+(isH?3:0)+23);ctx.globalAlpha=1;});}
-  function loop(){var W=cv.offsetWidth||640,H=520;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;initPos(W,H);}simulate(W,H);draw(W,H);requestAnimationFrame(loop);}
-  cv.width=cv.offsetWidth||640;cv.height=520;initPos(cv.width,520);
-  cv.addEventListener('mousemove',function(e){var rect=cv.getBoundingClientRect(),sx=cv.width/rect.width,mx=(e.clientX-rect.left)*sx,my=(e.clientY-rect.top)*sx;if(drg!==null){pos[drg].x=Math.max(28,Math.min(cv.width-28,mx));pos[drg].y=Math.max(28,Math.min(520-28,my));pos[drg].vx=0;pos[drg].vy=0;return;}var vis=visSet(),found=null;NODES.forEach(function(n){if(!vis.has(n.id))return;var r=nodeR(n),dx=pos[n.id].x-mx,dy=pos[n.id].y-my;if(dx*dx+dy*dy<=(r+6)*(r+6))found=n.id;});hov=found;var box=document.getElementById('netIbW');if(found!==null){var n=NODES[found],tags=n.topics.map(function(t){return'<span style="background:'+(TCOL[t]||'#888')+'22;color:'+(TCOL[t]||'#888')+';padding:1px 6px;border-radius:6px;font-size:10px;margin-right:2px;">'+t+'</span>';}).join('');box.innerHTML='<strong style="color:var(--ink);">'+(n.la+(n.lb?' '+n.lb:''))+'</strong> &nbsp;'+tags+'<br>'+(n.inst?n.inst+' - ':'')+n.note+' - '+n.papers+' paper'+(n.papers>1?'s':'');}else{box.innerHTML='Hover over a node to see details';}});
+  function simulate(W,H,warm){
+    var vis=visSet(),ids=[];NODES.forEach(function(n){if(vis.has(n.id))ids.push(n.id);});
+    var fx={},fy={};ids.forEach(function(i){fx[i]=0;fy[i]=0;});
+    for(var a=0;a<ids.length;a++){for(var b=a+1;b<ids.length;b++){
+      var i=ids[a],j=ids[b],dx=pos[i].x-pos[j].x,dy=pos[i].y-pos[j].y,d2=dx*dx+dy*dy+0.5,d=Math.sqrt(d2);
+      var minD=nodeR(NODES[i])+nodeR(NODES[j])+30;
+      var f=5200/d2+(d<minD?(minD-d)*0.9:0);
+      var ux=dx/d,uy=dy/d;fx[i]+=ux*f;fy[i]+=uy*f;fx[j]-=ux*f;fy[j]-=uy*f;}}
+    EDGES.forEach(function(e){var i=e[0],j=e[1];if(!vis.has(i)||!vis.has(j))return;
+      var dx=pos[j].x-pos[i].x,dy=pos[j].y-pos[i].y,d=Math.sqrt(dx*dx+dy*dy)||1;
+      var tgt=(i===0||j===0)?Math.min(W,H)*0.36:70,k=(i===0||j===0)?0.004:0.012;
+      var f=k*(d-tgt),ux=dx/d,uy=dy/d;fx[i]+=ux*f;fy[i]+=uy*f;fx[j]-=ux*f;fy[j]-=uy*f;});
+    ids.forEach(function(i){if(i===0||i===drg)return;var p=pos[i];
+      p.vx=(p.vx+fx[i])*0.62;p.vy=(p.vy+fy[i])*0.62;
+      var sp=Math.sqrt(p.vx*p.vx+p.vy*p.vy);if(sp>6){p.vx*=6/sp;p.vy*=6/sp;}
+      p.x=Math.max(46,Math.min(W-46,p.x+p.vx));p.y=Math.max(34,Math.min(H-40,p.y+p.vy));});
+    pos[0].x=W/2;pos[0].y=H/2;
+  }
+  function showLabel(n,vis,conn){
+    if(n.id===0)return true;
+    if(hov!==null)return conn;
+    if(fc!=='all')return true;
+    return n.papers>=2;
+  }
+  function draw(W,H){var ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);var vis=visSet(),tc='#2c2c2a';EDGES.forEach(function(e){var a=e[0],b=e[1];if(!vis.has(a)||!vis.has(b))return;var isH=hov!==null&&(a===hov||b===hov),sameT=NODES[a].type===NODES[b].type&&a!==0&&b!==0,col=a===0?ECOL[NODES[b].type]:ECOL[NODES[a].type];ctx.beginPath();ctx.moveTo(pos[a].x,pos[a].y);ctx.lineTo(pos[b].x,pos[b].y);ctx.strokeStyle=isH?'rgba(0,0,0,0.4)':(col||'rgba(120,120,120,0.2)');ctx.lineWidth=isH?2:sameT?1.1:(a===0?0.45:0.6);ctx.stroke();});NODES.forEach(function(n){if(!vis.has(n.id))return;var i=n.id,r=nodeR(n),isH=i===hov,conn=hov!==null&&(i===hov||EDGES.some(function(e){return(e[0]===hov&&e[1]===i)||(e[1]===hov&&e[0]===i);}));ctx.globalAlpha=(hov===null||conn)?1:0.12;if(i===0){ctx.beginPath();ctx.arc(pos[i].x,pos[i].y,r+7,0,Math.PI*2);ctx.fillStyle='rgba(24,95,165,0.15)';ctx.fill();}ctx.beginPath();ctx.arc(pos[i].x,pos[i].y,r+(isH?3:0),0,Math.PI*2);ctx.fillStyle=COL[n.type]||'#888';ctx.fill();if(isH||i===0){ctx.strokeStyle='rgba(0,0,0,0.22)';ctx.lineWidth=i===0?2.5:1.3;ctx.stroke();}if(showLabel(n,vis,conn)){ctx.fillStyle=tc;ctx.font=(i===0?'600 11':(isH?'600 10':'9.5'))+'px sans-serif';ctx.textAlign='center';var full=n.la+(n.lb?' '+n.lb:'');var ly=pos[i].y+r+(isH?3:0)+12;ctx.fillText(n.la,pos[i].x,ly);if(n.lb)ctx.fillText(n.lb,pos[i].x,ly+11);}ctx.globalAlpha=1;});}
+  function loop(){var W=cv.offsetWidth||640,H=CH;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;initPos(W,H);}simulate(W,H);draw(W,H);requestAnimationFrame(loop);}
+  cv.width=cv.offsetWidth||640;cv.height=CH;initPos(cv.width,CH);
+  cv.addEventListener('mousemove',function(e){var rect=cv.getBoundingClientRect(),sx=cv.width/rect.width,mx=(e.clientX-rect.left)*sx,my=(e.clientY-rect.top)*sx;if(drg!==null){pos[drg].x=Math.max(28,Math.min(cv.width-28,mx));pos[drg].y=Math.max(28,Math.min(CH-28,my));pos[drg].vx=0;pos[drg].vy=0;return;}var vis=visSet(),found=null;NODES.forEach(function(n){if(!vis.has(n.id))return;var r=nodeR(n),dx=pos[n.id].x-mx,dy=pos[n.id].y-my;if(dx*dx+dy*dy<=(r+6)*(r+6))found=n.id;});hov=found;var box=document.getElementById('netIbW');if(found!==null){var n=NODES[found],tags=n.topics.map(function(t){return'<span style="background:'+(TCOL[t]||'#888')+'22;color:'+(TCOL[t]||'#888')+';padding:1px 6px;border-radius:6px;font-size:10px;margin-right:2px;">'+t+'</span>';}).join('');box.innerHTML='<strong style="color:var(--ink);">'+(n.la+(n.lb?' '+n.lb:''))+'</strong> &nbsp;'+tags+'<br>'+(n.inst?n.inst+' - ':'')+n.note+' - '+n.papers+' paper'+(n.papers>1?'s':'');}else{box.innerHTML='Hover over a node to see details';}});
   cv.addEventListener('mousedown',function(e){var rect=cv.getBoundingClientRect(),sx=cv.width/rect.width,mx=(e.clientX-rect.left)*sx,my=(e.clientY-rect.top)*sx;var vis=visSet();NODES.forEach(function(n){if(!vis.has(n.id))return;var r=nodeR(n),dx=pos[n.id].x-mx,dy=pos[n.id].y-my;if(dx*dx+dy*dy<=(r+6)*(r+6)){drg=n.id;cv.style.cursor='grabbing';}});});
   cv.addEventListener('mouseup',function(){drg=null;cv.style.cursor='grab';});
   cv.addEventListener('mouseleave',function(){hov=null;drg=null;});
